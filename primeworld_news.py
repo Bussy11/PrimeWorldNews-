@@ -785,7 +785,7 @@ def share_button_html(card: bytes, headline: str, link: str) -> str:
 Share picture + headline</button>
 <div id="m" style="font:13px sans-serif;color:#556;margin-top:6px"></div>
 <script>
-const d = %s;
+const d = __PAYLOAD__;
 document.getElementById('s').onclick = async () => {
   const m = document.getElementById('m');
   try {
@@ -802,7 +802,7 @@ document.getElementById('s').onclick = async () => {
   }
 };
 </script>
-""" % payload
+""".replace("__PAYLOAD__", payload)
 
 
 def render_share_section(article):
