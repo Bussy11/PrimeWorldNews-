@@ -1,3 +1,5 @@
 streamlit
-pillow
 feedparser
+requests
+Pillow
+tzdata
