@@ -687,7 +687,17 @@ def app_base_url() -> str:
             value = st.secrets.get("PRIMEWORLD_APP_URL", "")
         except Exception:
             value = ""
-    return str(value).strip()
+    value = str(value).strip().rstrip("/")
+    if value and "your-app" not in value and safe_http_url(value):
+        return value
+    # No (valid) URL in Secrets: use the address this site is running on.
+    try:
+        host = st.context.headers.get("Host", "")
+    except Exception:
+        host = ""
+    if host and not host.startswith(("localhost", "127.", "0.0.0.0")):
+        return f"https://{host}"
+    return ""
 
 
 # ------------------------------ SHARE CARD --------------------------
@@ -818,6 +828,8 @@ def render_share_section(article):
 
     st.divider()
     st.markdown("**Share this report**")
+    st.caption("To send the picture with the headline, tap the red button and choose WhatsApp or any app. "
+               "The buttons at the bottom send text and a link only.")
     st.image(card, caption="Picture that will be shared", use_container_width=True)
     components.html(share_button_html(card, headline, link), height=90)
     st.download_button("⬇ Download picture", card, file_name=f"primeworldnews-{article['id']}.jpg",
@@ -826,13 +838,13 @@ def render_share_section(article):
     wa_text = f"*{headline}*\n{APP_NAME}" + (f"\n{link}" if link else "")
     c1, c2, c3 = st.columns(3)
     with c1:
-        st.link_button("WhatsApp", "https://wa.me/?text=" + quote(wa_text), use_container_width=True)
+        st.link_button("WhatsApp (text + link)", "https://wa.me/?text=" + quote(wa_text), use_container_width=True)
     with c2:
         if link:
-            st.link_button("Facebook", "https://www.facebook.com/sharer/sharer.php?u=" + quote(link)
+            st.link_button("Facebook link", "https://www.facebook.com/sharer/sharer.php?u=" + quote(link)
                            + "&quote=" + quote(f"{headline} | {APP_NAME}"), use_container_width=True)
     with c3:
-        st.link_button("Share on X", "https://twitter.com/intent/tweet?text=" + quote(f"{headline} | {APP_NAME}")
+        st.link_button("X (text + link)", "https://twitter.com/intent/tweet?text=" + quote(f"{headline} | {APP_NAME}")
                        + ("&url=" + quote(link) if link else ""), use_container_width=True)
     if not link:
         st.caption("Add PRIMEWORLD_APP_URL to your Secrets so shared posts include a link to this story.")
