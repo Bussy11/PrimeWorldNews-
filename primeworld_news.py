@@ -1,4 +1,3 @@
-
 def initialise_database():
     with db_connect() as conn:
         conn.execute("""
